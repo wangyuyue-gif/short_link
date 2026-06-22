@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>短链接平台 - 我的控制台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(140deg, #f8fafc 0%, #e0e7ff 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before, body::after {
+            content: "";
+            position: fixed;
+            border-radius: 50%;
+            opacity: 0.06;
+            z-index: -1;
+            animation: float 12s ease-in-out infinite alternate;
+        }
+        body::before {
+            width: 320px;
+            height: 320px;
+            background: #667eea;
+            top: 80px;
+            left: -120px;
+        }
+        body::after {
+            width: 420px;
+            height: 420px;
+            background: #68d391;
+            bottom: -180px;
+            right: -160px;
+            animation-delay: -6s;
+        }
+        @keyframes float {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(40px) scale(1.08); }
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 36px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .logo {
+            font-size: 30px;
+            font-weight: 700;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo span {
+            color: #667eea;
+        }
+
+        .logo-desc {
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 400;
+            margin-top: 4px;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 10px 22px;
+            border-radius: 50px;
+            box-shadow: 0 3px 12px rgba(102,126,234,0.08);
+            border: 1px solid #e0e7ff;
+        }
+
+        .user-email {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .btn-logout {
+            background: #eef2ff;
+            color: #475569;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-size: 13px;
+            text-decoration: none;
+            transition: 0.24s ease;
+        }
+
+        .btn-logout:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .card {
+            background: rgba(255,255,255,0.92);
+            backdrop-filter: blur(8px);
+            border-radius: 20px;
+            padding: 32px;
+            margin-bottom: 32px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.06);
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .card h2 {
+            font-size: 22px;
+            color: #1e293b;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+        }
+
+        .create-form {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: flex-end;
+        }
+
+        .form-group {
+            flex: 1 1 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 600;
+            color: #64748b;
+            letter-spacing: 0.3px;
+        }
+
+        .form-group input {
+            padding: 13px 18px;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: 0.24s ease;
+            outline: none;
+            background: #fbfcff;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102,126,234,0.12);
+            background: white;
+        }
+
+        .btn-create {
+            background: linear-gradient(135deg, #667eea, #7c3aed);
+            color: white;
+            border: none;
+            padding: 13px 32px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.24s ease;
+            white-space: nowrap;
+        }
+
+        .btn-create:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(102,126,234,0.32);
+        }
+
+        .btn-create:disabled {
+            background: #a0aec0;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message {
+            padding: 14px 20px;
+            border-radius: 12px;
+            margin-bottom: 22px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .message-success {
+            background: #f0fdf4;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .message-error {
+            background: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fecdd3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 18px;
+            text-align: left;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        th {
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #94a3b8;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+        tbody tr:nth-child(even) {
+            background: #f8fafc;
+        }
+        td {
+            font-size: 14px;
+            color: #334155;
+        }
+
+        .short-url-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .short-url-cell a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .short-url-cell a:hover {
+            text-decoration: underline;
+        }
+
+        .original-url-cell {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #64748b;
+        }
+
+        .click-count {
+            font-weight: 700;
+            color: #1e293b;
+            font-size: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 50px 20px;
+            color: #94a3b8;
+        }
+
+        .empty-state p {
+            font-size: 17px;
+            margin-bottom: 12px;
+        }
+        .empty-state small {
+            font-size: 14px;
+            color: #cbd5e1;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 70px 20px 40px;
+        }
+
+        .hero-main-title {
+            font-size: 44px;
+            color: #1e293b;
+            margin-bottom: 18px;
+            line-height: 1.3;
+        }
+        .hero-main-title span {
+            color: #667eea;
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: #64748b;
+            margin-bottom: 16px;
+            max-width: 620px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+        }
+        .hero-desc {
+            font-size: 16px;
+            color: #94a3b8;
+            max-width: 560px;
+            margin: 0 auto 40px;
+            line-height: 1.7;
+        }
+        .feature-wrap {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+            gap: 20px;
+            margin: 45px auto;
+            max-width: 900px;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.9);
+            padding: 26px 22px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(102,126,234,0.07);
+            border: 1px solid #e0e7ff;
+            cursor: default;
+            transition: 0.24s ease;
+        }
+        .feature-card:hover {
+            box-shadow: 0 10px 28px rgba(102,126,234,0.10);
+        }
+        .feature-icon {
+            font-size: 32px;
+            margin-bottom: 14px;
+        }
+        .feature-card h3 {
+            font-size: 17px;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+        .feature-card p {
+            font-size: 14px;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .btn {
+            padding: 15px 36px;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 17px;
+            text-decoration: none;
+            transition: 0.24s ease;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #7c3aed);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102,126,234,0.35);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.9);
+            color: #667eea;
+            border: 2px solid #667eea;
+        }
+
+        .btn-secondary:hover {
+            background: #eef2ff;
+        }
+        .hero-footer-tip {
+            margin-top: 50px;
+            font-size: 13px;
+            color: #cbd5e1;
+        }
+
+        #result-area {
+            margin-top: 18px;
+        }
+
+        .btn-copy {
+            cursor: pointer;
+            background: #eef2ff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            transition: 0.2s;
+            margin-left: 10px;
+        }
+
+        .btn-copy:hover {
+            background: #667eea;
+            color: white;
+        }
+        .btn-stat {
+            background: #eef2ff;
+            color: #334155;
+            padding: 5px 14px;
+            border-radius: 22px;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-block;
+            transition: 0.2s;
+            white-space: nowrap; /* 强制单行 */
+        }
+        .btn-stat:hover {
+            background: #667eea;
+            color: white;
+        }
+        /* 新增操作按钮样式 - 修复文字换行核心修改 */
+        .btn-toggle, .btn-delete {
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            /* 加宽左右内边距，缩小上下，避免挤压文字 */
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-left: 4px;
+            white-space: nowrap; /* 关键：禁止文字自动换行 */
+            line-height: 1.4; /* 垂直居中文字 */
+        }
+        .btn-toggle:hover { background: #667eea; color: white; }
+        .btn-delete:hover { background: #fecaca; color: #991b1b; }
+
+        @media (max-width: 680px) {
+            .create-form { flex-direction: column; }
+            .btn-create { width: 100%; }
+            .header { flex-direction: column; align-items: flex-start; }
+            .hero-main-title { font-size: 34px; }
+            .hero-subtitle { font-size: 17px; }
+            .btn-group { flex-direction: column; align-items: center; }
+            .btn { width: 100%; max-width: 300px; }
+            .feature-wrap { grid-template-columns: 1fr; }
+            /* 手机端缩小按钮内边距，依然不换行 */
+            .btn-stat, .btn-toggle, .btn-delete {
+                padding: 4px 10px;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if user.is_authenticated %}
+            <div class="header">
+                <div>
+                    <div class="logo">🔗 <span>短链接</span></div>
+                    <div class="logo-desc">极简链接缩短与数据统计工具</div>
+                </div>
+                <div class="user-info">
+                    <span class="user-email">📧 {{ user.email }}</span>
+                    <a href="{% url 'logout' %}" class="btn-logout">退出</a>
+                </div>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {% if message.tags %}message-{{ message.tags }}{% endif %}">
+                        {% if message.tags == 'success' %}✅{% else %}❌{% endif %}
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <div class="card">
+                <h2>✨ 生成短链接</h2>
+                <form method="POST" class="create-form" id="create-form">
+                    {% csrf_token %}
+                    <div class="form-group">
+                        <label>原始长网址</label>
+                        <input type="url" name="original_url" id="original_url" placeholder="粘贴需要缩短的完整链接 https://..." required>
+                    </div>
+                    <div class="form-group">
+                        <label>自定义后缀（可选）</label>
+                        <input type="text" name="custom_code" id="custom_code" placeholder="自定义记忆后缀，如 activity-2026">
+                    </div>
+                    <button type="submit" class="btn-create">生成短链接</button>
+                </form>
+                <div id="result-area" style="display:none;"></div>
+            </div>
+
+            <div class="card">
+                <h2>📋 我的全部短链接</h2>
+                {% if links %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>短链接地址</th>
+                                <th>原始长链接</th>
+                                <th>总点击量</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for link in links %}
+                                <tr>
+                                    <td class="short-url-cell">
+                                        <a href="{% url 'redirect_short_link' short_url=link.short_url %}" target="_blank" onclick="var cell=this.closest('tr').querySelector('.click-count'); cell.textContent=parseInt(cell.textContent)+1;">
+                                            {{ request.get_host }}/{{ link.short_url }}
+                                        </a>
+                                    </td>
+                                    <td class="original-url-cell" title="{{ link.original_url }}">{{ link.original_url }}</td>
+                                    <td class="click-count">{{ link.click_count }}</td>
+                                    <td>{{ link.create_time|date:"Y-m-d H:i" }}</td>
+                                    <td style="display: flex; gap: 6px; align-items: center; flex-wrap: nowrap;">
+                                        <a href="{% url 'shortlink_stats' link.id %}" class="btn-stat">📊 统计</a>
+                                        <button class="btn-toggle" data-url="{% url 'toggle_link_status' link.id %}" data-active="{{ link.is_active|lower }}">
+                                            {% if link.is_active %}⏸ 暂停{% else %}▶ 启用{% endif %}
+                                        </button>
+                                        <button class="btn-delete" data-url="{% url 'delete_link' link.id %}">🗑 删除</button>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <div class="empty-state">
+                        <p>📭 你还没有创建任何短链接</p>
+                        <small>在上方表单粘贴长网址，一键生成专属短链接</small>
+                    </div>
+                {% endif %}
+            </div>
+        {% else %}
+            <div class="hero">
+                <h1 class="hero-main-title">🔗 好用的<span>短链接工具</span></h1>
+                <p class="hero-subtitle">一键压缩冗长网址，自定义记忆后缀，完整追踪访问数据</p>
+                <p class="hero-desc">告别又长又难复制的复杂链接，支持查看每一条短链的访问来源、设备、浏览器与每日点击趋势，轻量化、无广告、开箱即用。</p>
+
+                <div class="feature-wrap">
+                    <div class="feature-card">
+                        <div class="feature-icon">⚡</div>
+                        <h3>极速生成</h3>
+                        <p>输入长链接即可实时生成短链，支持自定义专属后缀，方便记忆传播。</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">📊</div>
+                        <h3>完整数据统计</h3>
+                        <p>记录全部访问行为，设备/来源/浏览器/每日点击数据可视化图表。</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon">🔒</div>
+                        <h3>个人数据隔离</h3>
+                        <p>登录后专属链接列表，仅本人可见所有创建记录，数据独立存储。</p>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <a href="{% url 'login' %}" class="btn btn-primary">立即登录</a>
+                    <a href="{% url 'register' %}" class="btn btn-secondary">注册账号</a>
+                </div>
+
+                <div class="hero-footer-tip">
+                    注册免费使用全部功能，无额度限制，无需付费开通统计功能
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <script>
+        // 获取 CSRF Token
+        function getCSRF() {
+            return document.querySelector('[name=csrfmiddlewaretoken]').value;
+        }
+
+        // 创建短链接
+        document.getElementById('create-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var form = this;
+            var btn = form.querySelector('.btn-create');
+            var resultArea = document.getElementById('result-area');
+
+            btn.disabled = true;
+            btn.textContent = '生成中...';
+            resultArea.style.display = 'none';
+
+            fetch("{% url 'create_short_link' %}", {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCSRF(),
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: new URLSearchParams(new FormData(form)).toString()
+            })
+            .then(function(response) { return response.json(); })
+            .then(function(data) {
+                resultArea.style.display = 'block';
+                if (data.code === 200) {
+                    resultArea.innerHTML = '<div class="message message-success">' +
+                        '✅ 生成成功！短链接：' +
+                        '<a href="/' + data.short_url + '" target="_blank" style="color:#667eea;font-weight:700;">' +
+                        data.full_url + '</a> ' +
+                        '<button class="btn-copy" onclick="navigator.clipboard.writeText(\'' + data.full_url + '\')">📋 复制链接</button>' +
+                        '</div>';
+                    document.getElementById('original_url').value = '';
+                    document.getElementById('custom_code').value = '';
+                    setTimeout(function() { location.reload(); }, 1500);
+                } else {
+                    resultArea.innerHTML = '<div class="message message-error">❌ ' + data.msg + '</div>';
+                }
+            })
+            .catch(function() {
+                resultArea.style.display = 'block';
+                resultArea.innerHTML = '<div class="message message-error">❌ 网络错误，请重试</div>';
+            })
+            .finally(function() {
+                btn.disabled = false;
+                btn.textContent = '生成短链接';
+            });
+        });
+
+        // 暂停/启用切换
+        document.querySelectorAll('.btn-toggle').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                const url = this.dataset.url;
+                const active = this.dataset.active === 'true';
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCSRF(),
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    });
+                    const data = await resp.json();
+                    if (data.code === 200) {
+                        this.dataset.active = (!active).toString();
+                        this.textContent = data.is_active ? '⏸ 暂停' : '▶ 启用';
+                    }
+                } catch(e) { alert('操作失败'); }
+            });
+        });
+
+        // 删除链接
+        document.querySelectorAll('.btn-delete').forEach(btn => {
+            btn.addEventListener('click', async function() {
+                if (!confirm('确定要删除此短链接吗？')) return;
+                const url = this.dataset.url;
+                try {
+                    const resp = await fetch(url, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': getCSRF(),
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        }
+                    });
+                    const data = await resp.json();
+                    if (data.code === 200) {
+                        this.closest('tr').remove();
+                    }
+                } catch(e) { alert('删除失败'); }
+            });
+        });
+    </script>
+</body>
+</html>
