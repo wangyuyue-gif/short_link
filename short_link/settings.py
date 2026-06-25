@@ -9,6 +9,9 @@ https://docs.djangoproject.com/en/6.0/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.0/ref/settings/
 """
+import os
+from dotenv import load_dotenv
+load_dotenv()
 
 from pathlib import Path
 
@@ -20,10 +23,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-(ubdq)e!o$q*c@sudcb3)$gw9di1+dc@tnncoj#tio+0m%d@60"
+SECRET_KEY = os.environ.get('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 
 ALLOWED_HOSTS = []
 
@@ -41,7 +44,8 @@ INSTALLED_APPS = [
 
     "link",
     "users",
-    "stats"
+    "stats",
+    "agent"
 ]
 
 MIDDLEWARE = [
@@ -80,11 +84,11 @@ WSGI_APPLICATION = "short_link.wsgi.application"
 DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'short_link',      # 数据库名，要和上面创建的一致
-        'USER': 'root',           # MySQL用户名
-        'PASSWORD': 'root',  # MySQL密码
-        'HOST': 'localhost',      # 数据库地址
-        'PORT': '3306',           # MySQL端口
+        'NAME': os.environ.get('DB_NAME', 'short_link'),
+        'USER': os.environ.get('DB_USER', 'root'),
+        'PASSWORD': os.environ.get('DB_PASSWORD', ''),
+        'HOST': os.environ.get('DB_HOST', 'localhost'),
+        'PORT': os.environ.get('DB_PORT', '3306'),
     }
 }
 
@@ -150,9 +154,9 @@ EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.qq.com'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
-EMAIL_HOST_USER = "1140620399@qq.com"
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
 # 这里粘贴你刚拿到的16位授权码
-EMAIL_HOST_PASSWORD = "klzxkotvvpryiiai"
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = f"短链接平台 <{EMAIL_HOST_USER}>"
 
 
@@ -166,3 +170,44 @@ CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
 CELERY_TIMEZONE = 'Asia/Shanghai'
+
+
+# 大模型密钥
+DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', '')
+
+# 日志配置
+
+LOG_DIR = BASE_DIR / 'logs'
+os.makedirs(LOG_DIR, exist_ok=True)
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,   # 保留django自带的日志
+    'formatters': {
+        'simple': {
+            'format': '[{asctime}] {levelname} {name} - {message}',   # {name} 是日志器的名称
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',    # 输出到控制台
+            'formatter': 'simple',
+        },
+        'agent_file': {   # agent 日志文件
+            'class': 'logging.handlers.TimedRotatingFileHandler',
+            'filename': BASE_DIR / 'logs' / 'agent.log',
+            'when': 'midnight',        # 每天午夜轮转
+            'backupCount': 60,         # 保留 60 天
+            'encoding': 'utf-8',
+            'formatter': 'simple',
+        },
+    },
+    'loggers': {
+        'agent': {        # 日志器名称
+            'handlers': ['console','agent_file'],
+            'level': 'INFO',
+            'propagate': False,
+        },
+    },
+}

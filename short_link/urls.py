@@ -26,5 +26,6 @@ urlpatterns = [
     path('users/', include('users.urls')),         # 用户模块
     path('link/', include('link.urls')),         # 链接模块
     path('stats/', include('stats.urls')),         # 统计模块
+    path('agent/', include('agent.urls')),         # 代理模块
 
 ]

@@ -29,3 +29,9 @@ Thumbs.db
 
 # Celery
 celerybeat-schedule
+
+# 日志
+*.log
+logs/
+
+提示.txt
